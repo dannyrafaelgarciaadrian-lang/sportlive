@@ -1,9 +1,9 @@
 {
   "whatsapp": {
     "numero": "584120000000",
-    "mensaje": "Hola SportLive Vzla, quiero información"
+    "mensaje": "Hola Deportes Margarita, quiero información"
   },
-  "aviso": "Bienvenidos a SportLive Vzla",
+  "aviso": "Deportes en vivo desde la Isla de Margarita",
   "feeds": [
     {
       "nombre": "Meridiano",
@@ -67,5 +67,9 @@
     "beisbol": "",
     "baloncesto": "",
     "hipismo": ""
+  },
+  "radio": {
+    "nombre": "Radio Deportes Margarita",
+    "stream": ""
   }
 }

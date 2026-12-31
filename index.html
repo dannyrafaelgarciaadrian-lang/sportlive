@@ -1,18 +1,22 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SportLive Vzla</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Deportes Margarita</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--fondo:#071233;--caja:#10204d;--oro:#ffd100;--rojo:#e3233f}
+:root{color-scheme:dark;--fondo:#0a0a0b;--caja:#17171a;--oro:#e50914;--rojo:#e50914}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--fondo);color:#fff;font:16px Barlow,system-ui,sans-serif}
 h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-style:italic;text-transform:uppercase}
-header{padding:56px 16px 64px;background:linear-gradient(105deg,#0038a8 60%,var(--rojo) 60%);clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
+header{padding:56px 16px 64px;background:linear-gradient(105deg,#7a0008 60%,var(--rojo) 60%);clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
 h1{font-size:clamp(3rem,12vw,7rem);line-height:.9;margin:0;color:var(--oro)}
 h2{font-size:2.4rem;border-left:8px solid var(--oro);padding-left:12px}
 nav{position:sticky;top:0;z-index:2;background:var(--oro);padding:14px 16px;display:flex;flex-wrap:wrap;gap:24px}
-nav a{color:#071233;font-weight:700;text-decoration:none}
+nav a{color:#0a0a0b;font-weight:700;text-decoration:none}
 main,footer{max-width:1040px;margin:auto;padding:16px}
 a{color:var(--oro)}
 .mk-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
@@ -24,23 +28,54 @@ input{font:inherit;padding:6px}
 #wa{position:fixed;right:16px;bottom:16px;z-index:3;background:#25d366;color:#04210f;font-weight:700;padding:14px 20px;border-radius:40px;text-decoration:none}
 header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover!important;background-position:center!important}
 .mosaico{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:8px 0 24px}
-.foto{position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0038a8,#e3233f)}
+.foto{position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#7a0008,#e50914)}
 .foto img{width:100%;height:100%;object-fit:cover;transition:transform .4s} .foto:hover img{transform:scale(1.07)}
 .foto a.ir{position:absolute;left:14px;bottom:28px;font:italic 800 2.4rem "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px #000;text-decoration:none}
 .foto small{position:absolute;right:6px;bottom:4px;font-size:11px;background:#000a;padding:2px 6px} .foto small a{color:#fff}
 .tarjeta>img{width:100%;height:170px;object-fit:cover;border-radius:6px}
 @media(prefers-reduced-motion:reduce){.foto img{transition:none}}
+header{text-align:center;align-items:center}
+h1{font-size:clamp(2.4rem,9vw,6rem);letter-spacing:.04em}
+nav{justify-content:center;gap:8px 28px;padding-top:calc(14px + env(safe-area-inset-top,0px));text-transform:uppercase;letter-spacing:.06em}
+nav a{padding:4px 0;border-bottom:2px solid transparent} nav a:hover,nav a:focus-visible{border-color:#0a0a0b}
+footer{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#wa{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.boton,button{display:inline-block;font:700 1rem Barlow,sans-serif;background:var(--oro);color:#0a0a0b;border:0;border-radius:30px;padding:10px 18px;margin:6px 6px 6px 0;text-decoration:none;cursor:pointer}
+audio{width:100%;margin-top:10px}
+@media(max-width:600px){nav{font-size:.85rem;gap:6px 16px}.foto{height:200px}header{min-height:45vh}}
+
+/* Tema rojo y negro */
+header,nav{color:#fff}
+header{min-height:0;padding:22px 16px;clip-path:none;justify-content:center;border-bottom:3px solid var(--oro)}
+h1{font-size:clamp(2rem,6vw,3.4rem);color:#fff} header p{margin:6px 0 0;color:#ddd}
+nav{background:#000;border-bottom:1px solid #2a2a2e} nav a{color:#fff} nav a:hover,nav a:focus-visible{border-color:var(--oro)}
+h2{font-size:2rem;border-width:5px} a{color:#ff5a62}
+.boton,button{background:var(--oro);color:#fff} #wa{background:#25d366;color:#04210f}
+input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
+.mk-ligas h3{display:flex;align-items:center;gap:12px;font-size:1.5rem;margin:28px 0 12px}
+.mk-ligas h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e50914,transparent)}
+.mk-juego{border:1px solid #2a2a2e;border-radius:12px;padding:0;overflow:hidden;background:linear-gradient(180deg,#19191d,#111113)}
+.mk-juego small{display:block;padding:8px 14px;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#a5a5ad;border-bottom:1px solid #2a2a2e}
+.mk-vivo{border-color:#e50914;box-shadow:0 0 18px #e5091455} .mk-vivo small{color:#fff;background:#e50914}
+.mk-fila{align-items:center;margin:0;padding:10px 14px;color:#cfcfd4}
+.mk-fila+.mk-fila{border-top:1px solid #222226}
+.mk-fila strong{font:italic 800 1.9rem "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.mk-gana{color:#fff;font-weight:700;box-shadow:inset 3px 0 #e50914} .mk-gana strong{color:#ff3b44}
+@media(max-width:600px){header{min-height:0;padding:14px 12px} header p{font-size:.9rem}}
 </style></head><body>
-<header><h1>SportLive Vzla</h1><p id="aviso">Deportes en vivo, hipismo y noticias</p></header>
-<nav><a href="#marcadores">En vivo</a><a href="#hipismo">Hipismo</a><a href="#noticias">Noticias</a></nav>
+<header id="inicio"><h1>Deportes Margarita</h1><p id="aviso">Deportes en vivo, hipismo y noticias</p></header>
+<nav aria-label="Menú principal"><a href="#inicio">Inicio</a><a href="#marcadores">En vivo</a><a href="#hipismo">Hipismo</a><a href="#radio">Radio</a><a href="#noticias">Noticias</a></nav>
 <main>
 <div class="mosaico">
 <div class="foto" id="f-beisbol"><a class="ir" href="#marcadores">Béisbol</a></div>
 <div class="foto" id="f-baloncesto"><a class="ir" href="#marcadores">Baloncesto</a></div>
+<div class="foto" id="f-futbol"><a class="ir" href="#marcadores">Fútbol</a></div>
 <div class="foto" id="f-hipismo"><a class="ir" href="#hipismo">Hipismo</a></div>
 </div>
-<section id="marcadores"><h2>Marcadores en vivo</h2><label>Fecha <input type="date" id="fecha"></label><p class="mk-info">Cargando…</p><div class="mk-ligas"></div></section>
+<section id="marcadores"><h2>Marcadores en vivo</h2><label>Fecha <input type="date" id="fecha"></label><div><a class="boton" id="mlb-link" target="_blank" rel="noopener" href="https://www.mlb.com/es/scores">Ver MLB en mlb.com</a>
+<button id="serie" type="button">Serie Mundial: 28/10/2026</button><button id="instalar" type="button" hidden>Instalar app</button></div><p class="mk-info">Cargando…</p><div class="mk-ligas"></div></section>
 <section id="hipismo"><h2>Hipismo</h2><div></div></section>
+<section id="radio"><h2>Radio online</h2><div class="tarjeta">Cargando radio…</div></section>
 <section id="noticias"><h2>Noticias</h2><div class="mk-lista"></div></section>
 </main>
 <footer><small>Sitio no oficial. Marcadores: MLB Stats API y ESPN. Las noticias enlazan a su fuente. <span style="display:block;height:60px"></span></small></footer>
@@ -78,8 +113,8 @@ header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-e
     }));
   }
 
-  async function nba(fecha) {
-    const d = await json(`${ESPN}?dates=${fecha.replaceAll('-', '')}`);
+  async function nba(fecha, url = ESPN) {
+    const d = await json(`${url}?dates=${fecha.replaceAll('-', '')}`);
     const estados = { pre: 'Preview', in: 'Live', post: 'Final' };
     return (d.events || []).map(ev => {
       const estado = estados[ev.status.type.state] || 'Preview';
@@ -89,6 +124,17 @@ header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-e
       });
       return { estado, detalle: ev.status.type.shortDetail, inicio: ev.date, equipos };
     });
+  }
+
+  async function futbol(fecha) {
+    const ligas = { 'esp.1': 'LaLiga', 'eng.1': 'Premier League', 'uefa.champions': 'Champions League' };
+    const r = await Promise.allSettled(Object.entries(ligas).map(async ([id, nombre]) => {
+      const juegos = await nba(fecha, `https://site.api.espn.com/apis/site/v2/sports/soccer/${id}/scoreboard`);
+      // ESPN entrega primero al visitante; en fútbol se muestra primero el local
+      return juegos.map(j => ({ ...j, equipos: [j.equipos[1], j.equipos[0]], detalle: `${nombre}: ${j.detalle === 'FT' ? 'Final' : j.detalle}` }));
+    }));
+    if (r.every(x => x.status === 'rejected')) throw r[0].reason;
+    return r.flatMap(x => x.value || []);
   }
 
   function el(tag, clase, texto) {
@@ -113,6 +159,7 @@ header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-e
       for (const t of j.equipos) {
         const fila = el('div', 'mk-fila');
         fila.append(el('span', '', t.nombre), el('strong', '', t.puntos));
+        if (j.estado === 'Final' && new Set(j.equipos.map(x => Number(x.puntos))).size > 1 && Number(t.puntos) === Math.max(...j.equipos.map(x => Number(x.puntos)))) fila.classList.add('mk-gana');
         caja.append(fila);
       }
       lista.append(caja);
@@ -125,10 +172,11 @@ header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-e
     const r = await Promise.allSettled([
       beisbol(fecha, 'sportId=17&leagueId=135'),
       nba(fecha),
+      futbol(fecha),
       beisbol(fecha, 'sportId=1')
     ]);
     raiz.querySelector('.mk-ligas').replaceChildren(
-      ...['LVBP', 'NBA', 'MLB'].map((liga, i) => seccion(liga, r[i])));
+      ...['LVBP', 'NBA', 'Fútbol', 'MLB'].map((liga, i) => seccion(liga, r[i])));
     raiz.querySelector('.mk-info').textContent =
       `Jornada ${fecha}. Actualizado a las ${new Date().toLocaleTimeString('es')}`;
   }
@@ -214,15 +262,37 @@ header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-e
   }
   foto('portada', 'baseball stadium night').then(f => {
     const h = document.querySelector('header');
-    h.style.background = `linear-gradient(0deg,#071233ee,#07123333),url("${f.url}")`;
+    h.style.background = `linear-gradient(0deg,#0a0a0bee,#0a0a0b33),url("${f.url}")`;
     if (f.credito) h.append(credito(f));
   }).catch(() => {});
-  for (const [clave, busqueda] of [['beisbol', 'baseball batter swing'], ['baloncesto', 'basketball slam dunk'], ['hipismo', 'horse racing jockeys']]) {
+  for (const [clave, busqueda] of [['beisbol', 'baseball batter swing'], ['baloncesto', 'basketball slam dunk'], ['futbol', 'football match stadium'], ['hipismo', 'horse racing jockeys']]) {
     foto(clave, busqueda).then(f => {
       const caja = document.getElementById('f-' + clave), img = new Image();
       img.src = f.url; img.alt = clave; caja.prepend(img);
       if (f.credito) caja.append(credito(f));
     }).catch(() => {});
   }
+})();
+</script><script>
+(async () => {
+  const fecha = document.getElementById('fecha'), enlace = document.getElementById('mlb-link');
+  const ligar = () => enlace.href = 'https://www.mlb.com/es/scores/' + fecha.value;
+  ligar(); fecha.addEventListener('change', ligar);
+  document.getElementById('serie').onclick = () => { fecha.value = '2026-10-28'; fecha.dispatchEvent(new Event('change')); };
+
+  const caja = document.querySelector('#radio div');
+  try {
+    const r = (await (await fetch('sportlivevzla.json', { cache: 'no-store' })).json()).radio;
+    if (!r.stream) throw new Error();
+    const audio = document.createElement('audio');
+    audio.controls = true; audio.preload = 'none'; audio.src = r.stream;
+    caja.replaceChildren(r.nombre + ' (vía Zeno)', audio);
+  } catch (e) { caja.textContent = 'Muy pronto nuestra radio en vivo.'; }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  let aviso;
+  const boton = document.getElementById('instalar');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; boton.hidden = false; });
+  boton.onclick = () => { aviso.prompt(); boton.hidden = true; };
 })();
 </script></body></html>
