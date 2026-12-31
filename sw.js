@@ -1,5 +1,5 @@
 // Primero la red (datos frescos); sin conexión, la última copia guardada
-const CACHE = 'dm-v3';
+const CACHE = 'dm-v4';
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'sportlivevzla.json', 'icon-192.png'])));
