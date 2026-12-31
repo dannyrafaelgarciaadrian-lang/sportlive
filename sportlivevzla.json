@@ -1,14 +1,14 @@
 {
   "whatsapp": {
-    "numero": "584120000000",
-    "mensaje": "Hola Deportes Margarita, quiero información"
+    "numero": "584123507640",
+    "mensaje": "Hola Deportes Margarita, quiero información deportiva"
   },
   "aviso": "Deportes en vivo desde la Isla de Margarita",
   "feeds": [
     {
       "nombre": "Meridiano",
       "dominio": "meridiano.com.ve",
-      "url": "https://meridiano.com.ve/feed/"
+      "url": "https://meridiano.net/rss/portada.rss"
     },
     {
       "nombre": "Líder en Deportes",
@@ -70,6 +70,6 @@
   },
   "radio": {
     "nombre": "Radio Deportes Margarita",
-    "stream": ""
+    "stream": "https://stream.zeno.fm/rg6md7xz77zuv"
   }
 }
