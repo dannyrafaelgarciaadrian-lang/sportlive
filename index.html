@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SportLive Vzla</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--fondo:#071233;--caja:#10204d;--oro:#ffd100;--rojo:#e3233f}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--fondo);color:#fff;font:16px Barlow,system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-style:italic;text-transform:uppercase}
+header{padding:56px 16px 64px;background:linear-gradient(105deg,#0038a8 60%,var(--rojo) 60%);clip-path:polygon(0 0,100% 0,100% 80%,0 100%)}
+h1{font-size:clamp(3rem,12vw,7rem);line-height:.9;margin:0;color:var(--oro)}
+h2{font-size:2.4rem;border-left:8px solid var(--oro);padding-left:12px}
+nav{position:sticky;top:0;z-index:2;background:var(--oro);padding:14px 16px;display:flex;flex-wrap:wrap;gap:24px}
+nav a{color:#071233;font-weight:700;text-decoration:none}
+main,footer{max-width:1040px;margin:auto;padding:16px}
+a{color:var(--oro)}
+.mk-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mk-juego,.tarjeta{background:var(--caja);border-top:4px solid var(--oro);border-radius:8px;padding:14px}
+.mk-vivo{border-color:var(--rojo)} .mk-vivo small{color:#ff8095;font-weight:700}
+.mk-fila{display:flex;justify-content:space-between;gap:12px;margin:6px 0} .mk-fila strong{font-size:1.6rem}
+.tabla{overflow-x:auto} table{width:100%;border-collapse:collapse} td,th{text-align:left;padding:8px;border-bottom:1px solid #fff2}
+input{font:inherit;padding:6px}
+#wa{position:fixed;right:16px;bottom:16px;z-index:3;background:#25d366;color:#04210f;font-weight:700;padding:14px 20px;border-radius:40px;text-decoration:none}
+header{min-height:60vh;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover!important;background-position:center!important}
+.mosaico{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:8px 0 24px}
+.foto{position:relative;height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#0038a8,#e3233f)}
+.foto img{width:100%;height:100%;object-fit:cover;transition:transform .4s} .foto:hover img{transform:scale(1.07)}
+.foto a.ir{position:absolute;left:14px;bottom:28px;font:italic 800 2.4rem "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px #000;text-decoration:none}
+.foto small{position:absolute;right:6px;bottom:4px;font-size:11px;background:#000a;padding:2px 6px} .foto small a{color:#fff}
+.tarjeta>img{width:100%;height:170px;object-fit:cover;border-radius:6px}
+@media(prefers-reduced-motion:reduce){.foto img{transition:none}}
+</style></head><body>
+<header><h1>SportLive Vzla</h1><p id="aviso">Deportes en vivo, hipismo y noticias</p></header>
+<nav><a href="#marcadores">En vivo</a><a href="#hipismo">Hipismo</a><a href="#noticias">Noticias</a></nav>
+<main>
+<div class="mosaico">
+<div class="foto" id="f-beisbol"><a class="ir" href="#marcadores">Béisbol</a></div>
+<div class="foto" id="f-baloncesto"><a class="ir" href="#marcadores">Baloncesto</a></div>
+<div class="foto" id="f-hipismo"><a class="ir" href="#hipismo">Hipismo</a></div>
+</div>
+<section id="marcadores"><h2>Marcadores en vivo</h2><label>Fecha <input type="date" id="fecha"></label><p class="mk-info">Cargando…</p><div class="mk-ligas"></div></section>
+<section id="hipismo"><h2>Hipismo</h2><div></div></section>
+<section id="noticias"><h2>Noticias</h2><div class="mk-lista"></div></section>
+</main>
+<footer><small>Sitio no oficial. Marcadores: MLB Stats API y ESPN. Las noticias enlazan a su fuente. <span style="display:block;height:60px"></span></small></footer>
+<a id="wa" target="_blank" rel="noopener" hidden>Escríbenos por WhatsApp</a>
+<script>
+(() => {
+  const raiz = document.getElementById('marcadores');
+  const MLB = 'https://statsapi.mlb.com/api/v1';
+  const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+
+  // La jornada cambia a las 6:00 a. m. de Caracas (UTC-4)
+  const hoy = () => new Date(Date.now() - 10 * 3600e3).toISOString().slice(0, 10);
+
+  async function json(url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function beisbol(fecha, filtro) {
+    const d = await json(`${MLB}/schedule?${filtro}&date=${fecha}&hydrate=linescore,team`);
+    const juegos = (d.dates || []).flatMap(x => x.games);
+    return Promise.all(juegos.map(async g => {
+      const estado = g.status.abstractGameState; // Preview, Live, Final
+      let linea = g.linescore || {};
+      if (estado === 'Live' && !linea.teams) linea = await json(`${MLB}/game/${g.gamePk}/linescore`);
+      const detalle = estado === 'Live' && linea.currentInning
+        ? `${linea.isTopInning ? 'Alta' : 'Baja'} del ${linea.currentInning}, ${linea.outs ?? 0} out`
+        : g.status.detailedState;
+      const equipo = lado => ({
+        nombre: g.teams[lado].team.name,
+        puntos: estado === 'Preview' ? '-' : linea.teams?.[lado]?.runs ?? g.teams[lado].score ?? '-'
+      });
+      return { estado, detalle, inicio: g.gameDate, equipos: [equipo('away'), equipo('home')] };
+    }));
+  }
+
+  async function nba(fecha) {
+    const d = await json(`${ESPN}?dates=${fecha.replaceAll('-', '')}`);
+    const estados = { pre: 'Preview', in: 'Live', post: 'Final' };
+    return (d.events || []).map(ev => {
+      const estado = estados[ev.status.type.state] || 'Preview';
+      const equipos = ['away', 'home'].map(lado => {
+        const c = ev.competitions[0].competitors.find(x => x.homeAway === lado);
+        return { nombre: c.team.displayName, puntos: estado === 'Preview' ? '-' : c.score };
+      });
+      return { estado, detalle: ev.status.type.shortDetail, inicio: ev.date, equipos };
+    });
+  }
+
+  function el(tag, clase, texto) {
+    const e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function seccion(liga, resultado) {
+    const sec = el('section'), lista = el('div', 'mk-lista');
+    sec.append(el('h3', '', liga), lista);
+    if (resultado.status === 'rejected') {
+      sec.append(el('p', '', 'No se pudo consultar: ' + resultado.reason.message));
+      return sec;
+    }
+    if (!resultado.value.length) sec.append(el('p', '', 'No hay juegos hoy.'));
+    for (const j of resultado.value) {
+      const caja = el('div', 'mk-juego' + (j.estado === 'Live' ? ' mk-vivo' : ''));
+      const hora = new Date(j.inicio).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+      caja.append(el('small', '', j.estado === 'Preview' ? 'Empieza a las ' + hora : j.detalle));
+      for (const t of j.equipos) {
+        const fila = el('div', 'mk-fila');
+        fila.append(el('span', '', t.nombre), el('strong', '', t.puntos));
+        caja.append(fila);
+      }
+      lista.append(caja);
+    }
+    return sec;
+  }
+
+  async function actualizar() {
+    const fecha = hoy();
+    const r = await Promise.allSettled([
+      beisbol(fecha, 'sportId=17&leagueId=135'),
+      nba(fecha),
+      beisbol(fecha, 'sportId=1')
+    ]);
+    raiz.querySelector('.mk-ligas').replaceChildren(
+      ...['LVBP', 'NBA', 'MLB'].map((liga, i) => seccion(liga, r[i])));
+    raiz.querySelector('.mk-info').textContent =
+      `Jornada ${fecha}. Actualizado a las ${new Date().toLocaleTimeString('es')}`;
+  }
+
+  actualizar();
+  setInterval(actualizar, 60000);
+})();
+</script>
+<script>
+(() => {
+  const el = (tag, texto, clase) => { const e = document.createElement(tag); e.textContent = texto ?? ''; if (clase) e.className = clase; return e; };
+  const fila = (tag, celdas) => { const tr = el('tr'); tr.append(...celdas.map(c => el(tag, c))); return tr; };
+  const leer = async url => { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+
+  function hipismo(jornadas) {
+    const caja = document.querySelector('#hipismo div');
+    caja.replaceChildren(...jornadas.map(j => {
+      const art = el('article');
+      art.append(el('h3', `${j.hipodromo}, ${j.fecha.split('-').reverse().join('/')}`));
+      const lista = el('div', '', 'mk-lista');
+      for (const c of j.carreras) {
+        const t = el('table'), div = el('div', '', 'tarjeta tabla');
+        t.append(fila('th', ['Puesto', 'N.º', 'Caballo / jinete', 'Dividendo']),
+          ...c.resultados.map(x => fila('td', [x.puesto, x.ejemplar, `${x.caballo} (${x.jinete})`, x.dividendo])));
+        div.append(el('strong', 'Carrera ' + c.numero), t);
+        lista.append(div);
+      }
+      art.append(lista);
+      return art;
+    }));
+    if (!jornadas.length) caja.textContent = 'Sin jornadas cargadas.';
+  }
+
+  async function cargar() {
+    let propias = [];
+    try {
+      const d = await leer('sportlivevzla.json');
+      propias = d.noticias || [];
+      if (d.aviso) document.getElementById('aviso').textContent = d.aviso;
+      const wa = document.getElementById('wa');
+      wa.href = `https://wa.me/${d.whatsapp.numero}?text=${encodeURIComponent(d.whatsapp.mensaje)}`;
+      wa.hidden = false;
+      hipismo(d.hipismo || []);
+    } catch (e) {
+      document.querySelector('#hipismo div').textContent = 'No se pudo leer sportlivevzla.json. Revisa su formato y que la página esté en un servidor.';
+    }
+    let externas = [];
+    try { externas = await leer('noticias.php'); } catch (e) {}
+    const todas = [...propias, ...externas];
+    const caja = document.querySelector('#noticias div');
+    caja.replaceChildren(...todas.map(n => {
+      const art = el('article', '', 'tarjeta'), a = el('a', n.titulo);
+      if (/^https?:/.test(n.enlace)) { a.href = n.enlace; a.target = '_blank'; a.rel = 'noopener'; }
+      if (/^(https?:|img\/)/.test(n.imagen || '')) { const i = new Image(); i.src = n.imagen; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); art.append(i); }
+      art.append(el('small', n.fuente), el('h3'));
+      art.lastChild.append(a);
+      return art;
+    }));
+    if (!todas.length) caja.textContent = 'No hay noticias disponibles por ahora.';
+  }
+  cargar();
+  setInterval(cargar, 300000);
+})();
+</script><script>
+(async () => {
+  // Fotos: primero las tuyas (sportlivevzla.json); si no hay, de Wikimedia Commons con su crédito
+  let mias = {};
+  try { mias = (await (await fetch('sportlivevzla.json', { cache: 'no-store' })).json()).fotos || {}; } catch (e) {}
+  async function foto(clave, busqueda) {
+    if (mias[clave]) return { url: mias[clave] };
+    const q = new URLSearchParams({ action: 'query', format: 'json', origin: '*', generator: 'search',
+      gsrnamespace: 6, gsrsearch: busqueda + ' filetype:bitmap', gsrlimit: 1,
+      prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: 1600 });
+    const d = await (await fetch('https://commons.wikimedia.org/w/api.php?' + q)).json();
+    const i = Object.values(d.query.pages)[0].imageinfo[0], m = i.extmetadata;
+    const autor = new DOMParser().parseFromString(m.Artist?.value || 'Wikimedia', 'text/html').body.textContent.trim();
+    return { url: i.thumburl, credito: `${autor}, ${m.LicenseShortName?.value || ''}`, pagina: i.descriptionurl };
+  }
+  function credito(f) {
+    const s = document.createElement('small'), a = document.createElement('a');
+    a.textContent = 'Foto: ' + f.credito; a.href = f.pagina; a.target = '_blank'; a.rel = 'noopener';
+    s.append(a); return s;
+  }
+  foto('portada', 'baseball stadium night').then(f => {
+    const h = document.querySelector('header');
+    h.style.background = `linear-gradient(0deg,#071233ee,#07123333),url("${f.url}")`;
+    if (f.credito) h.append(credito(f));
+  }).catch(() => {});
+  for (const [clave, busqueda] of [['beisbol', 'baseball batter swing'], ['baloncesto', 'basketball slam dunk'], ['hipismo', 'horse racing jockeys']]) {
+    foto(clave, busqueda).then(f => {
+      const caja = document.getElementById('f-' + clave), img = new Image();
+      img.src = f.url; img.alt = clave; caja.prepend(img);
+      if (f.credito) caja.append(credito(f));
+    }).catch(() => {});
+  }
+})();
+</script></body></html>

@@ -1,0 +1,71 @@
+{
+  "whatsapp": {
+    "numero": "584120000000",
+    "mensaje": "Hola SportLive Vzla, quiero información"
+  },
+  "aviso": "Bienvenidos a SportLive Vzla",
+  "feeds": [
+    {
+      "nombre": "Meridiano",
+      "dominio": "meridiano.com.ve",
+      "url": "https://meridiano.com.ve/feed/"
+    },
+    {
+      "nombre": "Líder en Deportes",
+      "dominio": "liderendeportes.com",
+      "url": "https://www.liderendeportes.com/feed/"
+    }
+  ],
+  "noticias": [],
+  "hipismo": [
+    {
+      "hipodromo": "La Rinconada",
+      "fecha": "2026-12-27",
+      "carreras": [
+        {
+          "numero": 1,
+          "resultados": [
+            {
+              "puesto": 1,
+              "ejemplar": 4,
+              "caballo": "EJEMPLO UNO",
+              "jinete": "Jinete A",
+              "dividendo": "12,50"
+            },
+            {
+              "puesto": 2,
+              "ejemplar": 2,
+              "caballo": "EJEMPLO DOS",
+              "jinete": "Jinete B",
+              "dividendo": "8,20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "hipodromo": "Valencia",
+      "fecha": "2026-12-26",
+      "carreras": [
+        {
+          "numero": 1,
+          "resultados": [
+            {
+              "puesto": 1,
+              "ejemplar": 6,
+              "caballo": "EJEMPLO TRES",
+              "jinete": "Jinete C",
+              "dividendo": "20,00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "fotos": {
+    "portada": "",
+    "beisbol": "",
+    "baloncesto": "",
+    "hipismo": ""
+  }
+}
