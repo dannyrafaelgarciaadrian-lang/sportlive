@@ -65,9 +65,17 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
 .mk-equipo{display:flex;align-items:center;gap:10px}
 .mk-equipo img,.mk-equipo i{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
 .mk-equipo i{display:grid;place-items:center;color:#0a0a0b;font:700 12px Barlow,sans-serif}
+.radio{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:20px;border-radius:18px;border:1px solid #3a1216;background:linear-gradient(120deg,#2a0508,#111113 65%)}
+.rd-play{width:66px;height:66px;border-radius:50%;margin:0;font-size:1.4rem}
+.rd-info{flex:1;min-width:150px;display:flex;flex-direction:column} .rd-info strong{font-size:1.3rem}
+.rd-eq{display:flex;align-items:flex-end;gap:4px;height:36px} .rd-eq i{width:6px;height:8px;background:#e50914}
+.suena .rd-eq i{animation:eq .8s ease-in-out infinite alternate} .rd-eq i:nth-child(2n){animation-delay:.3s} .rd-eq i:nth-child(3n){animation-delay:.5s}
+@keyframes eq{to{height:36px}} .rd-vol{accent-color:#e50914}
+.sin-foto{height:170px;display:grid;place-items:center;border-radius:6px;background:linear-gradient(135deg,#7a0008,#0a0a0b);font:italic 800 3rem "Barlow Condensed",sans-serif}
+@media(prefers-reduced-motion:reduce){.suena .rd-eq i{animation:none;height:24px}}
 </style></head><body>
 <header id="inicio"><h1>Deportes Margarita</h1><p id="aviso">Deportes en vivo, hipismo y noticias</p></header>
-<nav aria-label="Menú principal"><a href="#inicio">Inicio</a><a href="#marcadores">En vivo</a><a href="#hipismo">Hipismo</a><a href="#radio">Radio</a><a href="#noticias">Noticias</a></nav>
+<nav aria-label="Menú principal"><a href="#inicio">Inicio</a><a href="#marcadores">En vivo</a><a href="#historial">Historial</a><a href="#hipismo">Hipismo</a><a href="#radio">Radio</a><a href="#noticias">Noticias</a></nav>
 <main>
 <div class="mosaico">
 <div class="foto" id="f-beisbol"><a class="ir" href="#marcadores">Béisbol</a></div>
@@ -78,6 +86,7 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
 <section id="marcadores"><h2>Marcadores en vivo</h2><label>Fecha <input type="date" id="fecha"></label><div><a class="boton" id="mlb-link" target="_blank" rel="noopener" href="https://www.mlb.com/es/scores">Ver MLB en mlb.com</a>
 <button id="serie" type="button">Serie Mundial: 28/10/2026</button><button id="instalar" type="button" hidden>Instalar app</button></div><p class="mk-info">Cargando…</p><div class="mk-ligas"></div></section>
 <section id="hipismo"><h2>Hipismo</h2><div></div></section>
+<section id="historial"><h2>Resultados anteriores</h2><select aria-label="Elegir día"></select><div class="mk-lista"></div></section>
 <section id="radio"><h2>Radio online</h2><div class="tarjeta">Cargando radio…</div></section>
 <section id="noticias"><h2>Noticias</h2><div class="mk-lista"></div></section>
 </main>
@@ -229,7 +238,7 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
     const r = await Promise.allSettled(sitios.map(async ([fuente, dominio]) => {
       const rss = `https://news.google.com/rss/search?q=site:${dominio}+when:7d&hl=es-419&gl=VE&ceid=VE:es-419`;
       const d = await leer('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss));
-      return (d.items || []).slice(0, 6).map(i => ({ titulo: i.title, enlace: i.link, fuente }));
+      return (d.items || []).slice(0, 6).map(i => ({ imagen: i.thumbnail || i.enclosure?.link, titulo: i.title, enlace: i.link, fuente }));
     }));
     return r.flatMap(x => x.value || []);
   }
@@ -255,7 +264,8 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
     caja.replaceChildren(...todas.map(n => {
       const art = el('article', '', 'tarjeta'), a = el('a', n.titulo);
       if (/^https?:/.test(n.enlace)) { a.href = n.enlace; a.target = '_blank'; a.rel = 'noopener'; }
-      if (/^(https?:|img\/)/.test(n.imagen || '')) { const i = new Image(); i.src = n.imagen; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.remove(); art.append(i); }
+      if (/^(https?:|img\/)/.test(n.imagen || '')) { const i = new Image(); i.src = n.imagen; i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => i.replaceWith(el('div', 'DM', 'sin-foto')); art.append(i); }
+      if (!art.querySelector('img')) art.append(el('div', 'DM', 'sin-foto'));
       art.append(el('small', n.fuente), el('h3'));
       art.lastChild.append(a);
       return art;
@@ -309,9 +319,26 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
   try {
     const r = (await (await fetch('sportlivevzla.json', { cache: 'no-store' })).json()).radio;
     if (!r.stream) throw new Error();
-    const audio = document.createElement('audio');
-    audio.controls = true; audio.preload = 'none'; audio.src = r.stream;
-    caja.replaceChildren(r.nombre + ' (vía Zeno)', audio);
+    const audio = new Audio(); audio.preload = 'none';
+    const nuevo = (tag, clase, texto = '') => { const e = document.createElement(tag); e.className = clase; e.textContent = texto; return e; };
+    const play = nuevo('button', 'rd-play', '▶'), info = nuevo('div', 'rd-info'), estado = nuevo('small', '', 'Toca para escuchar');
+    const eq = nuevo('div', 'rd-eq'), vol = nuevo('input', 'rd-vol');
+    eq.append(...[1, 2, 3, 4, 5].map(() => nuevo('i', '')));
+    info.append(nuevo('strong', '', r.nombre), estado);
+    Object.assign(vol, { type: 'range', min: 0, max: 1, step: 0.05, value: 1 });
+    vol.setAttribute('aria-label', 'Volumen'); play.setAttribute('aria-label', 'Reproducir o pausar');
+    vol.oninput = () => audio.volume = vol.value;
+    const pintar = (suena, texto) => { caja.classList.toggle('suena', suena); play.textContent = suena ? '❚❚' : '▶'; estado.textContent = texto; };
+    play.onclick = () => {
+      if (!audio.paused) return audio.pause();
+      audio.src = r.stream; pintar(false, 'Conectando…');
+      audio.play().catch(() => pintar(false, 'No se pudo conectar'));
+    };
+    audio.onplaying = () => pintar(true, 'En vivo');
+    audio.onpause = () => pintar(false, 'En pausa');
+    audio.onerror = () => pintar(false, 'No se pudo conectar');
+    caja.className = 'radio';
+    caja.replaceChildren(play, info, eq, vol);
   } catch (e) { caja.textContent = 'Muy pronto nuestra radio en vivo.'; }
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
@@ -319,5 +346,24 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
   const boton = document.getElementById('instalar');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); aviso = e; boton.hidden = false; });
   boton.onclick = () => { aviso.prompt(); boton.hidden = true; };
+})();
+</script><script>
+(async () => {
+  const sel = document.querySelector('#historial select'), lista = document.querySelector('#historial div');
+  const leer = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); };
+  async function ver() {
+    const d = await leer(`historial/${sel.value}.json`);
+    lista.replaceChildren(...Object.entries(d).flatMap(([liga, juegos]) => juegos.map(j => {
+      const c = document.createElement('div'); c.className = 'tarjeta';
+      c.append(...[liga, `${j.equipo1}: ${j.puntos1}`, `${j.equipo2}: ${j.puntos2}`].map(x => Object.assign(document.createElement('div'), { textContent: x })));
+      return c;
+    })));
+  }
+  try {
+    const dias = await leer('historial/index.json');
+    if (!dias.length) throw new Error();
+    sel.append(...dias.map(d => new Option(d.split('-').reverse().join('/'), d)));
+    sel.onchange = ver; await ver();
+  } catch (e) { sel.hidden = true; lista.textContent = 'El historial aparecerá cuando se guarden los primeros resultados.'; }
 })();
 </script></body></html>
