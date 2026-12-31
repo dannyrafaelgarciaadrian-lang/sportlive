@@ -114,7 +114,10 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
   }
 
   async function nba(fecha, url = ESPN) {
-    const d = await json(`${url}?dates=${fecha.replaceAll('-', '')}`);
+    const dia = fecha.replaceAll('-', '');
+    const liga = url.split('/sports/')[1].replace('/scoreboard', '');
+    // Primero directo a ESPN; si el navegador lo bloquea, a través de tu servidor
+    const d = await json(`${url}?dates=${dia}`).catch(() => json(`marcadores.php?liga=${liga}&dates=${dia}`));
     const estados = { pre: 'Preview', in: 'Live', post: 'Final' };
     return (d.events || []).map(ev => {
       const estado = estados[ev.status.type.state] || 'Preview';
