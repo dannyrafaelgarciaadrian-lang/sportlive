@@ -62,6 +62,9 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
 .mk-fila strong{font:italic 800 1.9rem "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
 .mk-gana{color:#fff;font-weight:700;box-shadow:inset 3px 0 #e50914} .mk-gana strong{color:#ff3b44}
 @media(max-width:600px){header{min-height:0;padding:14px 12px} header p{font-size:.9rem}}
+.mk-equipo{display:flex;align-items:center;gap:10px}
+.mk-equipo img,.mk-equipo i{width:34px;height:34px;flex:none;object-fit:contain;background:#fff;border-radius:50%;padding:3px;box-sizing:border-box}
+.mk-equipo i{display:grid;place-items:center;color:#0a0a0b;font:700 12px Barlow,sans-serif}
 </style></head><body>
 <header id="inicio"><h1>Deportes Margarita</h1><p id="aviso">Deportes en vivo, hipismo y noticias</p></header>
 <nav aria-label="Menú principal"><a href="#inicio">Inicio</a><a href="#marcadores">En vivo</a><a href="#hipismo">Hipismo</a><a href="#radio">Radio</a><a href="#noticias">Noticias</a></nav>
@@ -107,6 +110,7 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
         : g.status.detailedState;
       const equipo = lado => ({
         nombre: g.teams[lado].team.name,
+        logo: `https://www.mlbstatic.com/team-logos/${g.teams[lado].team.id}.svg`,
         puntos: estado === 'Preview' ? '-' : linea.teams?.[lado]?.runs ?? g.teams[lado].score ?? '-'
       });
       return { estado, detalle, inicio: g.gameDate, equipos: [equipo('away'), equipo('home')] };
@@ -117,15 +121,15 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
     const dia = fecha.replaceAll('-', '');
     const liga = url.split('/sports/')[1].replace('/scoreboard', '');
     // Primero directo a ESPN; si el navegador lo bloquea, a través de tu servidor
-    const d = await json(`${url}?dates=${dia}`).catch(() => json(`marcadores.php?liga=${liga}&dates=${dia}`));
+    const d = await json(`${url}?dates=${dia}`).catch(async () => ({ ...await json(`datos/${liga.replace('/', '-')}-${dia}.json`), retraso: true }));
     const estados = { pre: 'Preview', in: 'Live', post: 'Final' };
     return (d.events || []).map(ev => {
       const estado = estados[ev.status.type.state] || 'Preview';
       const equipos = ['away', 'home'].map(lado => {
         const c = ev.competitions[0].competitors.find(x => x.homeAway === lado);
-        return { nombre: c.team.displayName, puntos: estado === 'Preview' ? '-' : c.score };
+        return { nombre: c.team.displayName, logo: c.team.logo, puntos: estado === 'Preview' ? '-' : c.score };
       });
-      return { estado, detalle: ev.status.type.shortDetail, inicio: ev.date, equipos };
+      return { estado, detalle: ev.status.type.shortDetail + (d.retraso ? ' (con retraso)' : ''), inicio: ev.date, equipos };
     });
   }
 
@@ -161,7 +165,14 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
       caja.append(el('small', '', j.estado === 'Preview' ? 'Empieza a las ' + hora : j.detalle));
       for (const t of j.equipos) {
         const fila = el('div', 'mk-fila');
-        fila.append(el('span', '', t.nombre), el('strong', '', t.puntos));
+        const quien = el('span', 'mk-equipo'), sigla = el('i', '', t.nombre.slice(0, 2).toUpperCase());
+        if (t.logo) {
+          const img = new Image(); img.alt = ''; img.src = t.logo;
+          img.onerror = () => img.replaceWith(sigla);
+          quien.append(img);
+        } else quien.append(sigla);
+        quien.append(t.nombre);
+        fila.append(quien, el('strong', '', t.puntos));
         if (j.estado === 'Final' && new Set(j.equipos.map(x => Number(x.puntos))).size > 1 && Number(t.puntos) === Math.max(...j.equipos.map(x => Number(x.puntos)))) fila.classList.add('mk-gana');
         caja.append(fila);
       }
@@ -213,6 +224,16 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
     if (!jornadas.length) caja.textContent = 'Sin jornadas cargadas.';
   }
 
+  async function respaldo() {
+    const sitios = [['Meridiano', 'meridiano.com.ve'], ['Líder en Deportes', 'liderendeportes.com']];
+    const r = await Promise.allSettled(sitios.map(async ([fuente, dominio]) => {
+      const rss = `https://news.google.com/rss/search?q=site:${dominio}+when:7d&hl=es-419&gl=VE&ceid=VE:es-419`;
+      const d = await leer('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss));
+      return (d.items || []).slice(0, 6).map(i => ({ titulo: i.title, enlace: i.link, fuente }));
+    }));
+    return r.flatMap(x => x.value || []);
+  }
+
   async function cargar() {
     let propias = [];
     try {
@@ -227,7 +248,8 @@ input{background:#17171a;color:#fff;border:1px solid #3a3a40;border-radius:8px}
       document.querySelector('#hipismo div').textContent = 'No se pudo leer sportlivevzla.json. Revisa su formato y que la página esté en un servidor.';
     }
     let externas = [];
-    try { externas = await leer('noticias.php'); } catch (e) {}
+    try { externas = await leer('noticias.json'); } catch (e) {}
+    if (!externas.length) externas = await respaldo();
     const todas = [...propias, ...externas];
     const caja = document.querySelector('#noticias div');
     caja.replaceChildren(...todas.map(n => {
